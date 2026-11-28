@@ -54,8 +54,8 @@ release flow.
 
 ## Current state (2026-11-28)
 
-- Pushed to https://github.com/chrismitsdev/menu-data (public), no tags
-  yet. Local sites: `~/Developer/personal/yuppii` and
+- Published: https://github.com/chrismitsdev/menu-data (public),
+  `v1.0.0` released 2026-11-28. Local sites: `~/Developer/personal/yuppii` and
   `~/Developer/personal/christmas-lighthouse` (Next.js 16, React 19,
   next-intl `el`/`en`, Tailwind 4, Biome, pnpm 11.22.0, Vercel, Renovate
   `github>chrismitsdev/renovate-config`). This repo uses pnpm 12.23.0, which
@@ -75,10 +75,11 @@ release flow.
 
 ## Next steps
 
-1. **Tag `v1.0.0`** only when the user says so. `SITES_TOKEN` is set (no
-   expiry). The sites' `main` is protected (required checks, admins may
-   bypass); the first real release confirms the workflow's direct push is
-   allowed, else switch it to an auto-merge PR.
+1. **First site release:** `SITES_TOKEN` is set (no expiry) and works for
+   checkout (v1.0.0 run skipped both sites, as neither depends on the
+   package yet). The sites' `main` is protected (required checks, admins
+   may bypass); the first release after a site switches confirms the
+   workflow's direct push is allowed, else switch it to an auto-merge PR.
 2. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
    menu pages (`src/app/[locale]/(menu)/…`, `src/components/menu-*.tsx`)
    from `getMenu('yuppii')` / `getCategory('yuppii', id)` instead of
