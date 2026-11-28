@@ -91,13 +91,27 @@ notes are the log of menu and price changes.
 - Data shape changes that need code changes in the sites: major
   (`v2.0.0`).
 
-Renovate opens a PR in each site for a new tag. Merging it deploys the
-new menu.
+To release:
+
+1. Push the menu changes to `main` and wait for CI to pass.
+2. Publish a GitHub release with a new tag, e.g. `v1.1.0`. Write the menu and
+   price changes in the release notes.
+
+Publishing the release runs `.github/workflows/update-sites.yml`. It checks
+the data again, then updates `@chrismitsdev/menu-data` to the new tag in both
+sites and pushes to their `main`. Vercel deploys them in a few minutes. If
+a site's build fails, the previous version stays live.
+
+The workflow needs the repo secret `SITES_TOKEN`: a fine-grained personal
+access token with "Contents: Read and write" on `chrismitsdev/yuppii` and
+`chrismitsdev/christmas-lighthouse` only. To retry a release, run the
+workflow manually from the Actions tab with the tag.
 
 ## Development
 
 ```sh
 pnpm install
+pnpm hooks   # once per clone: enables the pre-push hook
 pnpm typecheck
 pnpm lint
 pnpm test

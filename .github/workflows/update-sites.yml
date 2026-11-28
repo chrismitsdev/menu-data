@@ -1,0 +1,104 @@
+# When a release is published, point both sites at the new tag and push to
+# their main branch. Vercel then deploys them.
+#
+# Needs the secret SITES_TOKEN: a fine-grained personal access token with
+# "Contents: Read and write" on chrismitsdev/yuppii and
+# chrismitsdev/christmas-lighthouse only.
+#
+# Sites that don't depend on @chrismitsdev/menu-data yet are skipped.
+# To retry, run this workflow manually with the release tag.
+
+name: Update sites
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy (e.g. v1.2.0)
+        required: true
+
+concurrency:
+  group: update-sites
+  cancel-in-progress: false
+
+env:
+  PACKAGE: "@chrismitsdev/menu-data"
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' isn't a semver tag like v1.2.0"
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  update:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [yuppii, christmas-lighthouse]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: chrismitsdev/${{ matrix.site }}
+          token: ${{ secrets.SITES_TOKEN }}
+
+      - name: Check dependency
+        id: dep
+        run: |
+          current=$(jq -r --arg p "$PACKAGE" '.dependencies[$p] // empty' package.json)
+          if [ -z "$current" ]; then
+            echo "::notice::${{ matrix.site }} doesn't depend on $PACKAGE yet, skipping"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          elif [ "$current" = "github:chrismitsdev/menu-data#$TAG" ]; then
+            echo "::notice::${{ matrix.site }} is already on $TAG"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.dep.outputs.update == 'true'
+        uses: pnpm/action-setup@v5
+
+      - if: steps.dep.outputs.update == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Update dependency
+        if: steps.dep.outputs.update == 'true'
+        run: |
+          jq --arg p "$PACKAGE" --arg v "github:chrismitsdev/menu-data#$TAG" \
+            '.dependencies[$p] = $v' package.json > package.json.tmp
+          mv package.json.tmp package.json
+          pnpm install --lockfile-only --ignore-scripts
+
+      - name: Commit and push
+        if: steps.dep.outputs.update == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json pnpm-lock.yaml
+          git commit -m "Update menu to $TAG" \
+            -m "https://github.com/chrismitsdev/menu-data/releases/tag/$TAG"
+          git push

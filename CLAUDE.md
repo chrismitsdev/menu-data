@@ -15,12 +15,18 @@ release flow.
 - **One price per product**, a number in euros.
 - **Data only.** No React, Tailwind, next-intl, icons or other UI. Each site
   owns its presentation (e.g. Christmas Lighthouse's category → icon map).
-- **TypeScript source, no build step.** Don't add a `prepare`/build script
-  that consumers would need: pnpm blocks dependency lifecycle scripts.
-  (`prepare: husky || true` is safe because it can't fail.)
+- **TypeScript source, no build step, no lifecycle scripts.** Never add
+  `prepare`, `preinstall`, `install` or `postinstall` to `package.json`:
+  pnpm refuses to install a git-hosted package that has any of them
+  (`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`) unless every site allowlists it.
+  That's why husky is enabled with `pnpm hooks`, not `prepare`.
 - **Extensionless relative imports** in `src/`. `.ts` extensions would break
   the sites' typecheck (they'd need `allowImportingTsExtensions`). This means
   `src/` can't be run with plain `node`; use Vitest.
+- **Releases deploy the sites.** Publishing a GitHub release runs
+  `.github/workflows/update-sites.yml`, which bumps the dependency in both
+  sites and pushes to their `main` (Vercel deploys). See README "Releasing".
+  So never publish a release the user hasn't asked for.
 - Run `pnpm check` before tagging a release. Tests: `src/menu.test.ts`
   checks the data, `src/index.test.ts` checks the helpers. The pre-push hook
   and CI (`.github/workflows/ci.yml`) run typecheck, lint and tests.
@@ -46,7 +52,8 @@ release flow.
 
 ## Current state (2026-11-28)
 
-- Local only, no remote yet. Local sites: `~/Developer/personal/yuppii` and
+- Pushed to https://github.com/chrismitsdev/menu-data (public), no tags
+  yet. Local sites: `~/Developer/personal/yuppii` and
   `~/Developer/personal/christmas-lighthouse` (Next.js 16, React 19,
   next-intl `el`/`en`, Tailwind 4, Biome, pnpm 11.22.0, Vercel, Renovate
   `github>chrismitsdev/renovate-config`). This repo uses pnpm 12.23.0, which
@@ -64,8 +71,9 @@ release flow.
 
 ## Next steps
 
-1. Publish (only when the user says so): create public repo
-   `chrismitsdev/menu-data`, push, tag `v1.0.0` with release notes.
+1. **Before `v1.0.0`:** compare with the Christmas Lighthouse export (see
+   above). The user adds the secret `SITES_TOKEN` (see README "Releasing").
+   Tag `v1.0.0` only when the user says so.
 2. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
    menu pages (`src/app/[locale]/(menu)/…`, `src/components/menu-*.tsx`)
    from `getMenu('yuppii')` / `getCategory('yuppii', id)` instead of
@@ -83,10 +91,10 @@ release flow.
    `src/components/shared/link-to-admin.tsx`, session/CSRF logic in
    `src/proxy.ts`, related deps (Neon, Drizzle, argon2, oslojs) and the Neon
    env vars in Vercel. Afterwards the user can delete the Neon project.
-4. **Renovate:** make sure new tags open PRs in both sites. Check whether
-   pnpm's `minimumReleaseAge: 4320` (in both sites' `pnpm-workspace.yaml`)
-   delays git dependencies; if so, exclude this package. Optionally label
-   these PRs `menu`.
+4. **Renovate in the sites:** add `"ignoreDeps": ["@chrismitsdev/menu-data"]`
+   to each site's `renovate.json` when switching it, so Renovate doesn't
+   compete with `update-sites.yml`. Checked: the sites' pnpm
+   `minimumReleaseAge` doesn't apply to git dependencies.
 
 Remove "Current state" and "Next steps" from this file once they're done.
 
