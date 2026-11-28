@@ -83,9 +83,11 @@ Biome, pnpm 11, Vercel, Renovate `github>chrismitsdev/renovate-config`).
 
 ## Open items
 
-- The first release after the switch is the first real test of
-  `update-sites.yml` pushing to the sites' protected `main` (it relies on
-  the token owner's admin bypass). If the push is rejected, change the
-  workflow to open a PR with auto-merge instead.
+- `update-sites.yml` was tested end to end with `v1.0.1` (no menu changes,
+  2026-11-28): it pushed "Update menu to v1.0.1" to both sites' `main`
+  (GitHub reported "Bypassed rule violations": it relies on the token
+  owner's admin bypass of the required checks) and both Vercel production
+  deploys succeeded. If that bypass is ever removed, change the workflow to
+  open a PR with auto-merge instead.
 - `SITES_TOKEN` has no expiry. If it's ever replaced, give the new token
   the same access (Contents: Read and write on both site repos only).
