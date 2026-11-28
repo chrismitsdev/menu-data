@@ -26,6 +26,14 @@ pnpm lint || {
   exit 1
 }
 
+echo ""
+echo "🧪 Running tests..."
+pnpm test || {
+  echo ""
+  echo "❌ Tests failed. Push aborted."
+  exit 1
+}
+
 # Eloqnt linting
 # echo ""
 # echo "🌐 Linting translations with Eloqnt..."

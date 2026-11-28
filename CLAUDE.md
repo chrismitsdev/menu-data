@@ -21,7 +21,9 @@ release flow.
 - **Extensionless relative imports** in `src/`. `.ts` extensions would break
   the sites' typecheck (they'd need `allowImportingTsExtensions`). This means
   `src/` can't be run with plain `node`; use Vitest.
-- Run `pnpm check` before tagging a release.
+- Run `pnpm check` before tagging a release. Tests: `src/menu.test.ts`
+  checks the data, `src/index.test.ts` checks the helpers. The pre-push hook
+  and CI (`.github/workflows/ci.yml`) run typecheck, lint and tests.
 - Don't commit, push, create the GitHub repo or tag releases unless the user
   asks. Changes to the `yuppii` and `christmas-lighthouse` repos need the
   user's review before they're made.
@@ -62,18 +64,14 @@ release flow.
 
 ## Next steps
 
-1. Vitest tests (`src/*.test.ts`): unique category and product IDs,
-   kebab-case IDs, prices > 0, no empty translations, `el`/`en` lists of
-   equal length, every category has products on each site it's shown on.
-   GitHub Actions workflow running typecheck, lint, test.
-2. Publish (only when the user says so): create public repo
+1. Publish (only when the user says so): create public repo
    `chrismitsdev/menu-data`, push, tag `v1.0.0` with release notes.
-3. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
+2. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
    menu pages (`src/app/[locale]/(menu)/…`, `src/components/menu-*.tsx`)
    from `getMenu('yuppii')` / `getCategory('yuppii', id)` instead of
    `messages.Menu`; remove `Menu` from `messages/{el,en}.json`. Keep URLs
    unchanged.
-4. **Switch Christmas Lighthouse:** first export its current DB menu once
+3. **Switch Christmas Lighthouse:** first export its current DB menu once
    and check for Christmas-only items worth keeping (add them with
    `sites: ['christmas']`). Its products have `description` (string arrays)
    and no variants; decide whether those map to `variants` or
@@ -85,7 +83,7 @@ release flow.
    `src/components/shared/link-to-admin.tsx`, session/CSRF logic in
    `src/proxy.ts`, related deps (Neon, Drizzle, argon2, oslojs) and the Neon
    env vars in Vercel. Afterwards the user can delete the Neon project.
-5. **Renovate:** make sure new tags open PRs in both sites. Check whether
+4. **Renovate:** make sure new tags open PRs in both sites. Check whether
    pnpm's `minimumReleaseAge: 4320` (in both sites' `pnpm-workspace.yaml`)
    delays git dependencies; if so, exclude this package. Optionally label
    these PRs `menu`.
@@ -96,6 +94,6 @@ Remove "Current state" and "Next steps" from this file once they're done.
 
 Its admin server actions (`src/app/(admin)/dashboard/**/action(s).ts`) don't
 check the session, and `updateAccountAction` takes `userId` from the client.
-Anyone with an action ID can change menu data or the admin account. Step 4
-fixes this by deleting the admin. If step 4 is delayed, add a session check
+Anyone with an action ID can change menu data or the admin account. Step 3
+fixes this by deleting the admin. If step 3 is delayed, add a session check
 to every mutating action in the meantime.

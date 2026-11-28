@@ -104,4 +104,5 @@ pnpm test
 pnpm check   # all three
 ```
 
-A pre-push hook runs typecheck and lint.
+A pre-push hook and GitHub Actions (`.github/workflows/ci.yml`) run
+typecheck, lint and tests.
