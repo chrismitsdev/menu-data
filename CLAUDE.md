@@ -65,6 +65,12 @@ release flow.
   script was then deleted; it's in the first commit if ever needed for
   reference. **Never re-import.** This repo is now the source of truth:
   menu changes go here, not into Yuppii's JSON.
+- **Yuppii uses this package** since 2026-11-28 (yuppii PR #117): menu
+  pages read `getMenu('yuppii')`; `Menu` was removed from its messages;
+  Renovate ignores this package there. Its `main` requires the checks
+  `Vercel`, `renovate/artifacts`, `renovate/stability-days`; the two
+  Renovate ones only appear on Renovate PRs, so other PRs need an admin
+  merge (Christmas Lighthouse has the same setup).
 - Yuppii key `FantaΕxotic` has a Greek capital Epsilon; its ID here is
   `fanta-exotic`.
 - Christmas Lighthouse menu (user's decision, 2026-11-28): a mirror of
@@ -80,12 +86,7 @@ release flow.
    package yet). The sites' `main` is protected (required checks, admins
    may bypass); the first release after a site switches confirms the
    workflow's direct push is allowed, else switch it to an auto-merge PR.
-2. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
-   menu pages (`src/app/[locale]/(menu)/…`, `src/components/menu-*.tsx`)
-   from `getMenu('yuppii')` / `getCategory('yuppii', id)` instead of
-   `messages.Menu`; remove `Menu` from `messages/{el,en}.json`. Keep URLs
-   unchanged.
-3. **Switch Christmas Lighthouse:** its old DB menu was exported and
+2. **Switch Christmas Lighthouse:** its old DB menu was exported and
    reviewed on 2026-11-28 (see "Current state"; `neon-db.json` in the repo
    root is excluded via `.git/info/exclude`, never commit it). Its category
    slugs are singular (`coffee`, `beverage`, `energy-drink`, `spirit`,
@@ -96,7 +97,7 @@ release flow.
    `src/components/shared/link-to-admin.tsx`, session/CSRF logic in
    `src/proxy.ts`, related deps (Neon, Drizzle, argon2, oslojs) and the Neon
    env vars in Vercel. Afterwards the user can delete the Neon project.
-4. **Renovate in the sites:** add `"ignoreDeps": ["@chrismitsdev/menu-data"]`
+3. **Renovate in the sites:** add `"ignoreDeps": ["@chrismitsdev/menu-data"]`
    to each site's `renovate.json` when switching it, so Renovate doesn't
    compete with `update-sites.yml`. Checked: the sites' pnpm
    `minimumReleaseAge` doesn't apply to git dependencies.
