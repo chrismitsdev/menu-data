@@ -123,7 +123,6 @@ describe('products', () => {
   )('%s', (where, category, product) => {
     checkLocalized(`${where}.name`, product.name)
     checkLocalizedList(`${where}.variants`, product.variants)
-    checkLocalizedList(`${where}.description`, product.description)
     checkSites(`${where}.sites`, product.sites)
 
     expect(Number.isFinite(product.price), `${where}.price`).toBe(true)

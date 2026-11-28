@@ -60,7 +60,6 @@ type Product = {
   name: Localized
   price: number // euros
   variants?: Localized<string[]>
-  description?: Localized<string[]>
   sites?: Site[] // omitted = all sites
   available?: boolean // false = hidden for now
 }

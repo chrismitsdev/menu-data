@@ -13,9 +13,8 @@ export type Product = {
   name: Localized
   /** Price in euros. */
   price: number
-  /** Options or ingredients, shown under the name. */
+  /** Options, flavours or ingredients, shown under the name. */
   variants?: Localized<string[]>
-  description?: Localized<string[]>
   /** Sites that show this product. Omitted = all sites. */
   sites?: Site[]
   /** `false` hides the product temporarily. Omitted = available. */

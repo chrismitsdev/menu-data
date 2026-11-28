@@ -65,6 +65,23 @@ export const alcoholic = {
         el: ['Ημίγλυκο λευκό ή κόκκινο', 'Ξηρό λευκό ή κόκκινο'],
         en: ['Semi-sweet white or red', 'Dry white or red']
       }
+    },
+    {
+      id: 'gluhwein',
+      name: {el: 'Glühwein', en: 'Glühwein'},
+      price: 5,
+      variants: {
+        el: [
+          'Κόκκινο κρασί',
+          'Μέλι',
+          'Κανέλα',
+          'Γαρίφαλο',
+          'Αστεροειδής γλυκάνισος',
+          'Πορτοκάλι'
+        ],
+        en: ['Red wine', 'Honey', 'Cinnamon', 'Cloves', 'Star anise', 'Orange']
+      },
+      sites: ['christmas']
     }
   ]
 } satisfies Category

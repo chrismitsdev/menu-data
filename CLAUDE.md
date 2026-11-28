@@ -5,10 +5,12 @@ release flow.
 
 ## Rules
 
-- **IDs are stable.** Category IDs are in Yuppii's URLs
-  (`/[locale]/menu/[category]`, printed on QR codes). They must match
-  Yuppii's original category keys (`coffees`, `beverages`, …). Never rename
-  an ID, never reuse a removed one.
+- **IDs are stable.** Category IDs are in the sites' URLs
+  (`/[locale]/menu/[category]`), which may be bookmarked or indexed. They
+  must match Yuppii's original category keys (`coffees`, `beverages`, …).
+  Never rename an ID, never reuse a removed one. (The only printed QR codes
+  are on the tables and link to `/en/menu` on yuppii.gr and `/el/menu` on
+  thechristmaslighthouse.gr, not to categories.)
 - **`sites` semantics:** omitted = shown on all sites. `sites: ['christmas']`
   = Christmas Lighthouse only. Applies to categories and products.
   `available: false` hides an item for now; omit it when available.
@@ -65,28 +67,30 @@ release flow.
   menu changes go here, not into Yuppii's JSON.
 - Yuppii key `FantaΕxotic` has a Greek capital Epsilon; its ID here is
   `fanta-exotic`.
-- The user will provide an export of Christmas Lighthouse's production Neon
-  menu (there's no local `.env` to connect). Compare it before tagging
-  `v1.0.0`, so Christmas-only items can go into the first release.
+- Christmas Lighthouse menu (user's decision, 2026-11-28): a mirror of
+  Yuppii's menu, same prices unless stated, plus Christmas-only additions
+  (`sites: ['christmas']`). So far the only addition is `gluhwein`
+  (alcoholic), taken from its old DB menu. The rest of the old DB menu is
+  outdated and not used. No Yuppii items are hidden at Christmas for now.
 
 ## Next steps
 
-1. **Before `v1.0.0`:** compare with the Christmas Lighthouse export (see
-   above). The user adds the secret `SITES_TOKEN` (see README "Releasing").
-   Tag `v1.0.0` only when the user says so.
+1. **Tag `v1.0.0`** only when the user says so. `SITES_TOKEN` is set (no
+   expiry). The sites' `main` is protected (required checks, admins may
+   bypass); the first real release confirms the workflow's direct push is
+   allowed, else switch it to an auto-merge PR.
 2. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
    menu pages (`src/app/[locale]/(menu)/…`, `src/components/menu-*.tsx`)
    from `getMenu('yuppii')` / `getCategory('yuppii', id)` instead of
    `messages.Menu`; remove `Menu` from `messages/{el,en}.json`. Keep URLs
    unchanged.
-3. **Switch Christmas Lighthouse:** first export its current DB menu once
-   and check for Christmas-only items worth keeping (add them with
-   `sites: ['christmas']`). Its products have `description` (string arrays)
-   and no variants; decide whether those map to `variants` or
-   `description`. Its category slugs come from the English name
-   (`lower(replace(en_name, ' ', '-'))`), URL `/[locale]/menu/[slug]`; check
-   they match the IDs here or add redirects. Then render from
-   `getMenu('christmas')` and delete the DB/admin stack: `src/db/`,
+3. **Switch Christmas Lighthouse:** its old DB menu was exported and
+   reviewed on 2026-11-28 (see "Current state"; `neon-db.json` in the repo
+   root is excluded via `.git/info/exclude`, never commit it). Its category
+   slugs are singular (`coffee`, `beverage`, `energy-drink`, `spirit`,
+   `cocktail`, …), so add permanent redirects from the old slugs to the IDs
+   here (no QR codes depend on them, but search engines may). Then render
+   from `getMenu('christmas')` and delete the DB/admin stack: `src/db/`,
    `drizzle.config.ts`, `db:*` scripts, `src/app/(admin)/`,
    `src/components/shared/link-to-admin.tsx`, session/CSRF logic in
    `src/proxy.ts`, related deps (Neon, Drizzle, argon2, oslojs) and the Neon
