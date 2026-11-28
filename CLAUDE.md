@@ -52,62 +52,40 @@ release flow.
 - **TypeScript data, not JSON**, with `satisfies Category`, so wrong shapes
   and missing translations fail at compile time.
 
-## Current state (2026-11-28)
+## The sites
 
-- Published: https://github.com/chrismitsdev/menu-data (public),
-  `v1.0.0` released 2026-11-28. Local sites: `~/Developer/personal/yuppii` and
-  `~/Developer/personal/christmas-lighthouse` (Next.js 16, React 19,
-  next-intl `el`/`en`, Tailwind 4, Biome, pnpm 11.22.0, Vercel, Renovate
-  `github>chrismitsdev/renovate-config`). This repo uses pnpm 12.23.0, which
-  is fine for a git dependency.
+Both sites use this package (switched 2026-11-28): Yuppii (PR #117) and
+Christmas Lighthouse (PR #127). Local repos: `~/Developer/personal/yuppii`,
+`~/Developer/personal/christmas-lighthouse` (Next.js 16, next-intl `el`/`en`,
+Biome, pnpm 11, Vercel, Renovate `github>chrismitsdev/renovate-config`).
+
+- Yuppii: menu pages read `getMenu('yuppii')`; `src/lib/utils.ts` maps
+  category ID → icon.
+- Christmas Lighthouse: `src/lib/menu.ts` maps `getMenu('christmas')` to its
+  components' shape, with the icon map. No database or admin anymore.
+- Both: Renovate ignores this package (`update-sites.yml` updates it), and
+  the menu pages use the category IDs as URLs.
+- Both sites' `main` requires the checks `Vercel`, `renovate/artifacts` and
+  `renovate/stability-days`. The two Renovate checks only appear on Renovate
+  PRs, so other PRs need an admin merge. Renovate runs on weekends only, so
+  site PRs opened on a weekend keep getting lockfile conflicts.
+
+## Menu decisions
+
 - `src/categories/` was imported once from Yuppii's `messages/{el,en}.json`
-  `Menu` (12 categories, 117 products) and reviewed by the user. The import
-  script was then deleted; it's in the first commit if ever needed for
-  reference. **Never re-import.** This repo is now the source of truth:
-  menu changes go here, not into Yuppii's JSON.
-- **Yuppii uses this package** since 2026-11-28 (yuppii PR #117): menu
-  pages read `getMenu('yuppii')`; `Menu` was removed from its messages;
-  Renovate ignores this package there. Its `main` requires the checks
-  `Vercel`, `renovate/artifacts`, `renovate/stability-days`; the two
-  Renovate ones only appear on Renovate PRs, so other PRs need an admin
-  merge (Christmas Lighthouse has the same setup).
-- Yuppii key `FantaΕxotic` has a Greek capital Epsilon; its ID here is
+  (12 categories, 117 products). **Never re-import**; this repo is the
+  source of truth.
+- Christmas Lighthouse mirrors Yuppii's menu and prices, plus Christmas-only
+  items (`sites: ['christmas']`): so far only `gluhwein`. Its old database
+  menu is outdated and not used.
+- Yuppii key `FantaΕxotic` had a Greek capital Epsilon; its ID here is
   `fanta-exotic`.
-- Christmas Lighthouse menu (user's decision, 2026-11-28): a mirror of
-  Yuppii's menu, same prices unless stated, plus Christmas-only additions
-  (`sites: ['christmas']`). So far the only addition is `gluhwein`
-  (alcoholic), taken from its old DB menu. The rest of the old DB menu is
-  outdated and not used. No Yuppii items are hidden at Christmas for now.
 
-## Next steps
+## Open items
 
-1. **First site release:** `SITES_TOKEN` is set (no expiry) and works for
-   checkout (v1.0.0 run skipped both sites, as neither depends on the
-   package yet). The sites' `main` is protected (required checks, admins
-   may bypass); the first release after a site switches confirms the
-   workflow's direct push is allowed, else switch it to an auto-merge PR.
-2. **Switch Christmas Lighthouse:** its old DB menu was exported and
-   reviewed on 2026-11-28 (see "Current state"; `neon-db.json` in the repo
-   root is excluded via `.git/info/exclude`, never commit it). Its category
-   slugs are singular (`coffee`, `beverage`, `energy-drink`, `spirit`,
-   `cocktail`, …), so add permanent redirects from the old slugs to the IDs
-   here (no QR codes depend on them, but search engines may). Then render
-   from `getMenu('christmas')` and delete the DB/admin stack: `src/db/`,
-   `drizzle.config.ts`, `db:*` scripts, `src/app/(admin)/`,
-   `src/components/shared/link-to-admin.tsx`, session/CSRF logic in
-   `src/proxy.ts`, related deps (Neon, Drizzle, argon2, oslojs) and the Neon
-   env vars in Vercel. Afterwards the user can delete the Neon project.
-3. **Renovate in the sites:** add `"ignoreDeps": ["@chrismitsdev/menu-data"]`
-   to each site's `renovate.json` when switching it, so Renovate doesn't
-   compete with `update-sites.yml`. Checked: the sites' pnpm
-   `minimumReleaseAge` doesn't apply to git dependencies.
-
-Remove "Current state" and "Next steps" from this file once they're done.
-
-## Known security issue in Christmas Lighthouse
-
-Its admin server actions (`src/app/(admin)/dashboard/**/action(s).ts`) don't
-check the session, and `updateAccountAction` takes `userId` from the client.
-Anyone with an action ID can change menu data or the admin account. Step 3
-fixes this by deleting the admin. If step 3 is delayed, add a session check
-to every mutating action in the meantime.
+- The first release after the switch is the first real test of
+  `update-sites.yml` pushing to the sites' protected `main` (it relies on
+  the token owner's admin bypass). If the push is rejected, change the
+  workflow to open a PR with auto-merge instead.
+- `SITES_TOKEN` has no expiry. If it's ever replaced, give the new token
+  the same access (Contents: Read and write on both site repos only).
