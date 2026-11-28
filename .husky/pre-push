@@ -1,0 +1,40 @@
+echo ""
+echo "✋ Checking before pushing..."
+
+# NextJS
+# echo ""
+# echo "⏳ Generating project types..."
+# pnpm next typegen || {
+#   echo ""
+#   echo "❌ Type generation failed. Push aborted."
+#   exit 1
+# }
+
+echo ""
+echo "🔷 Type-checking TypeScript..."
+pnpm typecheck || {
+  echo ""
+  echo "❌ TypeScript type errors. Push aborted."
+  exit 1
+}
+
+echo ""
+echo "🔍 Linting source code with Biome..."
+pnpm lint || {
+  echo ""
+  echo "❌ Biome lint errors. Push aborted."
+  exit 1
+}
+
+# Eloqnt linting
+# echo ""
+# echo "🌐 Linting translations with Eloqnt..."
+# pnpm lint-intl || {
+#   echo ""
+#   echo "❌ Translation lint errors. Push aborted."
+#   exit 1
+# }
+
+echo ""
+echo "✅ All checks passed. Pushing..."
+echo ""

@@ -1,0 +1,41 @@
+{
+  "name": "@chrismitsdev/menu-data",
+  "version": "1.0.0",
+  "description": "Café menu data shared by the Yuppii Luna Park and The Christmas Lighthouse websites",
+  "author": "chrismitsdev",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrismitsdev/menu-data.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src", "!src/**/*.test.ts"],
+  "scripts": {
+    "prepare": "husky || true",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "clean": "rimraf node_modules"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^24.19.4",
+    "husky": "^9.1.7",
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.23.0"
+}
