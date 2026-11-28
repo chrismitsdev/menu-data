@@ -66,7 +66,14 @@ jobs:
       - name: Check dependency
         id: dep
         run: |
-          current=$(jq -r --arg p "$PACKAGE" '.dependencies[$p] // empty' package.json)
+          # The package may be in dependencies or devDependencies.
+          section=$(jq -r --arg p "$PACKAGE" '
+            if .dependencies[$p] then "dependencies"
+            elif .devDependencies[$p] then "devDependencies"
+            else empty end' package.json)
+          current=$(jq -r --arg p "$PACKAGE" --arg s "$section" \
+            'if $s == "" then empty else .[$s][$p] end' package.json)
+          echo "section=$section" >> "$GITHUB_OUTPUT"
           if [ -z "$current" ]; then
             echo "::notice::${{ matrix.site }} doesn't depend on $PACKAGE yet, skipping"
             echo "update=false" >> "$GITHUB_OUTPUT"
@@ -88,8 +95,9 @@ jobs:
       - name: Update dependency
         if: steps.dep.outputs.update == 'true'
         run: |
-          jq --arg p "$PACKAGE" --arg v "github:chrismitsdev/menu-data#$TAG" \
-            '.dependencies[$p] = $v' package.json > package.json.tmp
+          jq --arg p "$PACKAGE" --arg s "${{ steps.dep.outputs.section }}" \
+            --arg v "github:chrismitsdev/menu-data#$TAG" \
+            '.[$s][$p] = $v' package.json > package.json.tmp
           mv package.json.tmp package.json
           pnpm install --lockfile-only --ignore-scripts
 
