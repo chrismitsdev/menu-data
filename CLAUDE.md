@@ -44,35 +44,36 @@ release flow.
 
 ## Current state (2026-11-28)
 
-- No commits yet, no remote. Local sites: `~/Developer/personal/yuppii` and
+- Local only, no remote yet. Local sites: `~/Developer/personal/yuppii` and
   `~/Developer/personal/christmas-lighthouse` (Next.js 16, React 19,
   next-intl `el`/`en`, Tailwind 4, Biome, pnpm 11.22.0, Vercel, Renovate
   `github>chrismitsdev/renovate-config`). This repo uses pnpm 12.23.0, which
   is fine for a git dependency.
-- `src/categories/` was generated from Yuppii's `messages/{el,en}.json`
-  `Menu` by the one-off script `scripts/import-yuppii.ts`: 12 categories,
-  117 products, all checks passed, none unavailable. Yuppii key
-  `FantaΕxotic` has a Greek capital Epsilon; it's mapped to `fanta-exotic`.
-- **Waiting for the user to review the generated data.**
+- `src/categories/` was imported once from Yuppii's `messages/{el,en}.json`
+  `Menu` (12 categories, 117 products) and reviewed by the user. The import
+  script was then deleted; it's in the first commit if ever needed for
+  reference. **Never re-import.** This repo is now the source of truth:
+  menu changes go here, not into Yuppii's JSON.
+- Yuppii key `FantaΕxotic` has a Greek capital Epsilon; its ID here is
+  `fanta-exotic`.
+- The user will provide an export of Christmas Lighthouse's production Neon
+  menu (there's no local `.env` to connect). Compare it before tagging
+  `v1.0.0`, so Christmas-only items can go into the first release.
 
 ## Next steps
 
-1. After the user approves the data: commit it, then **delete
-   `scripts/import-yuppii.ts`** (it stays in git history). Never re-run it.
-   From then on this repo is the source of truth; menu changes go here, not
-   into Yuppii's JSON.
-2. Vitest tests (`src/*.test.ts`): unique category and product IDs,
+1. Vitest tests (`src/*.test.ts`): unique category and product IDs,
    kebab-case IDs, prices > 0, no empty translations, `el`/`en` lists of
    equal length, every category has products on each site it's shown on.
    GitHub Actions workflow running typecheck, lint, test.
-3. Publish (only when the user says so): create public repo
+2. Publish (only when the user says so): create public repo
    `chrismitsdev/menu-data`, push, tag `v1.0.0` with release notes.
-4. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
+3. **Switch Yuppii:** add the dependency and `transpilePackages`; render the
    menu pages (`src/app/[locale]/(menu)/…`, `src/components/menu-*.tsx`)
    from `getMenu('yuppii')` / `getCategory('yuppii', id)` instead of
    `messages.Menu`; remove `Menu` from `messages/{el,en}.json`. Keep URLs
    unchanged.
-5. **Switch Christmas Lighthouse:** first export its current DB menu once
+4. **Switch Christmas Lighthouse:** first export its current DB menu once
    and check for Christmas-only items worth keeping (add them with
    `sites: ['christmas']`). Its products have `description` (string arrays)
    and no variants; decide whether those map to `variants` or
@@ -84,7 +85,7 @@ release flow.
    `src/components/shared/link-to-admin.tsx`, session/CSRF logic in
    `src/proxy.ts`, related deps (Neon, Drizzle, argon2, oslojs) and the Neon
    env vars in Vercel. Afterwards the user can delete the Neon project.
-6. **Renovate:** make sure new tags open PRs in both sites. Check whether
+5. **Renovate:** make sure new tags open PRs in both sites. Check whether
    pnpm's `minimumReleaseAge: 4320` (in both sites' `pnpm-workspace.yaml`)
    delays git dependencies; if so, exclude this package. Optionally label
    these PRs `menu`.
@@ -95,6 +96,6 @@ Remove "Current state" and "Next steps" from this file once they're done.
 
 Its admin server actions (`src/app/(admin)/dashboard/**/action(s).ts`) don't
 check the session, and `updateAccountAction` takes `userId` from the client.
-Anyone with an action ID can change menu data or the admin account. Step 5
-fixes this by deleting the admin. If step 5 is delayed, add a session check
+Anyone with an action ID can change menu data or the admin account. Step 4
+fixes this by deleting the admin. If step 4 is delayed, add a session check
 to every mutating action in the meantime.
