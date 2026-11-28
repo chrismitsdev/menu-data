@@ -37,7 +37,7 @@ jobs:
             echo "::error::Tag '$TAG' isn't a semver tag like v1.2.0"
             exit 1
           fi
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: pnpm/action-setup@v5
@@ -58,7 +58,7 @@ jobs:
       matrix:
         site: [yuppii, christmas-lighthouse]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: chrismitsdev/${{ matrix.site }}
           token: ${{ secrets.SITES_TOKEN }}
