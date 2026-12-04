@@ -76,9 +76,10 @@ Biome, pnpm 11, Vercel, Renovate `github>chrismitsdev/renovate-config`).
   (12 categories, 117 products). **Never re-import**; this repo is the
   source of truth.
 - Christmas Lighthouse mirrors Yuppii's menu and prices, plus Christmas-only
-  items (`sites: ['christmas']`): so far only `gluhwein`. Exception: the
-  `cocktails` category is Yuppii-only (`sites: ['yuppii']`), at the
-  manager's request (2026-12-04). Its old database
+  items (`sites: ['christmas']`): `gluhwein` and 4 Christmas cocktails.
+  Exception: Yuppii's cocktails are Yuppii-only (`sites: ['yuppii']`), so
+  Christmas Lighthouse's Cocktails category shows only its own 4 cocktails,
+  at the manager's request (2026-12-04). Its old database
   menu is outdated and not used.
 - Yuppii key `FantaΕxotic` had a Greek capital Epsilon; its ID here is
   `fanta-exotic`.
