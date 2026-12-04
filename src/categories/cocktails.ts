@@ -3,6 +3,7 @@ import type {Category} from '../types'
 export const cocktails = {
   id: 'cocktails',
   name: {el: 'Κόκτεϊλς', en: 'Cocktails'},
+  sites: ['yuppii'],
   products: [
     {
       id: 'luna-blue',
