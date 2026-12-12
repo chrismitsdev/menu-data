@@ -9,7 +9,8 @@
       "!dist",
       "!build",
       "!**/pnpm-lock.yaml",
-      "!**/pnpm-workspace.yaml"
+      "!**/pnpm-workspace.yaml",
+      "!**/__fixtures__"
     ]
   },
   "vcs": {
